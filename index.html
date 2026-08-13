@@ -1,0 +1,996 @@
+<!-- 인수중학교 3학년 3반 스터디플랜 앱 -->
+<style>
+  #app-root {
+    --navy: #16324F;
+    --navy-2: #0F2438;
+    --sand: #F4EBD3;
+    --sand-2: #EADFC0;
+    --coral: #E4633B;
+    --coral-2: #C94E29;
+    --gold: #C9A227;
+    --teal: #2A9D8F;
+    --ink: #23303B;
+    --paper: #FBF6E9;
+    --line: rgba(22,50,79,0.16);
+
+    font-family: 'Noto Sans KR', -apple-system, sans-serif;
+    color: var(--ink);
+    background: var(--sand);
+    min-height: 640px;
+    border-radius: 14px;
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 1px 0 rgba(0,0,0,0.04);
+  }
+  #app-root * { box-sizing: border-box; }
+  #app-root .serif { font-family: 'Noto Serif KR', serif; }
+
+  #app-root .topbar {
+    background: var(--navy);
+    color: var(--sand);
+    padding: 18px 20px 16px;
+    position: relative;
+    overflow: hidden;
+  }
+  #app-root .topbar::after {
+    content: '';
+    position: absolute; right: -30px; top: -30px;
+    width: 140px; height: 140px; border-radius: 50%;
+    border: 2px dashed rgba(244,235,211,0.18);
+  }
+  #app-root .brand-row { display:flex; align-items:baseline; justify-content:space-between; position:relative; z-index:1; }
+  #app-root .brand-eyebrow { font-size:11px; letter-spacing:0.18em; opacity:0.65; text-transform:uppercase; }
+  #app-root .brand-title { font-size:22px; font-weight:700; margin-top:4px; }
+  #app-root .brand-sub { font-size:12px; opacity:0.7; margin-top:2px; }
+  #app-root .who { font-size:12px; text-align:right; opacity:0.85; cursor:pointer; }
+  #app-root .who b { color: var(--gold); }
+
+  #app-root .tabs {
+    display:flex; gap:2px; background: var(--navy-2); padding: 0 8px;
+    overflow-x:auto; scrollbar-width:none;
+  }
+  #app-root .tabs::-webkit-scrollbar{display:none;}
+  #app-root .tab {
+    padding: 10px 12px; font-size:12.5px; color: rgba(244,235,211,0.6);
+    cursor:pointer; white-space:nowrap; border-bottom:2px solid transparent;
+    transition: all .15s;
+  }
+  #app-root .tab.active { color: var(--sand); border-bottom-color: var(--coral); font-weight:700; }
+  #app-root .tab:hover { color: var(--sand); }
+
+  #app-root .body {
+    padding: 18px 18px 28px;
+    min-height: 480px;
+  }
+
+  #app-root .card {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 16px;
+    margin-bottom: 14px;
+  }
+  #app-root .card-title {
+    font-size: 14px; font-weight:700; margin-bottom:10px;
+    display:flex; align-items:center; gap:6px;
+  }
+  #app-root .card-title .num { color: var(--coral); font-family:'Noto Serif KR',serif; }
+
+  #app-root .btn {
+    background: var(--coral); color:#fff; border:none; border-radius:7px;
+    padding: 9px 14px; font-size:13px; font-weight:700; cursor:pointer;
+    transition: transform .1s, background .15s;
+  }
+  #app-root .btn:hover { background: var(--coral-2); }
+  #app-root .btn:active { transform: scale(0.97); }
+  #app-root .btn.ghost { background:transparent; color:var(--navy); border:1px solid var(--line); }
+  #app-root .btn.ghost:hover { background: var(--sand-2); }
+  #app-root .btn.small { padding:5px 10px; font-size:11.5px; }
+  #app-root .btn:disabled { opacity:0.5; cursor:not-allowed; }
+
+  #app-root input[type=text], #app-root input[type=date], #app-root textarea, #app-root select {
+    font-family: inherit; border:1px solid var(--line); border-radius:7px;
+    padding: 8px 10px; font-size:13px; background:#fff; color:var(--ink);
+    width:100%;
+  }
+  #app-root textarea { resize:vertical; min-height:50px; }
+
+  /* login */
+  #app-root .login-wrap {
+    min-height:520px; display:flex; flex-direction:column; align-items:center;
+    justify-content:center; padding:40px 20px; text-align:center;
+    background: radial-gradient(ellipse at 50% 0%, #1c3d5e 0%, var(--navy) 60%);
+    color: var(--sand);
+  }
+  #app-root .login-stamp {
+    width:76px; height:76px; border-radius:50%; border:3px solid var(--gold);
+    display:flex; align-items:center; justify-content:center; margin-bottom:18px;
+    transform: rotate(-8deg); font-size:26px;
+  }
+  #app-root .login-title { font-size:24px; font-weight:700; margin-bottom:4px; }
+  #app-root .login-sub { font-size:13px; opacity:0.7; margin-bottom:26px; }
+  #app-root .login-list { display:flex; flex-direction:column; gap:8px; width:100%; max-width:320px; }
+  #app-root .login-item {
+    background: rgba(244,235,211,0.08); border:1px solid rgba(244,235,211,0.18);
+    border-radius:8px; padding:10px 14px; cursor:pointer; text-align:left;
+    display:flex; justify-content:space-between; align-items:center; font-size:14px;
+  }
+  #app-root .login-item:hover { background: rgba(244,235,211,0.16); }
+  #app-root .login-new { display:flex; gap:8px; width:100%; max-width:320px; margin-top:14px; }
+  #app-root .login-new input { flex:1; }
+  #app-root .login-teacher {
+    margin-top:22px; font-size:11.5px; opacity:0.5; cursor:pointer; text-decoration:underline;
+  }
+
+  /* today plan */
+  #app-root .plan-row {
+    display:flex; align-items:center; gap:10px; padding:9px 0;
+    border-bottom:1px solid var(--line);
+  }
+  #app-root .plan-row:last-child{border-bottom:none;}
+  #app-root .check {
+    width:22px; height:22px; border-radius:50%; border:2px solid var(--teal);
+    display:flex; align-items:center; justify-content:center; cursor:pointer; flex:none;
+    font-size:12px; color:#fff; transition: all .15s;
+  }
+  #app-root .check.done { background: var(--teal); }
+  #app-root .plan-text { flex:1; font-size:13.5px; }
+  #app-root .plan-text.done { text-decoration: line-through; opacity:0.5; }
+  #app-root .plan-del { color: var(--coral); cursor:pointer; font-size:12px; opacity:0.6; flex:none; }
+  #app-root .plan-del:hover{opacity:1;}
+  #app-root .add-row { display:flex; gap:8px; margin-top:12px; }
+
+  #app-root .timer-box {
+    display:flex; align-items:center; justify-content:space-between;
+    background: var(--navy); color:var(--sand); border-radius:10px; padding:14px 16px;
+  }
+  #app-root .timer-num { font-family:'Noto Serif KR',serif; font-size:28px; font-weight:700; letter-spacing:0.03em; }
+  #app-root .timer-label { font-size:11px; opacity:0.6; }
+
+  /* achievements */
+  #app-root .grid-badges { display:grid; grid-template-columns: repeat(auto-fill, minmax(72px,1fr)); gap:10px; }
+  #app-root .badge {
+    aspect-ratio:1; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    font-size:22px; background: var(--sand-2); border:2px solid var(--line); position:relative;
+  }
+  #app-root .badge.got { background: linear-gradient(145deg, var(--gold), #E8C765); border-color: var(--gold); box-shadow: 0 2px 8px rgba(201,162,39,0.4); }
+  #app-root .badge-label { font-size:9.5px; text-align:center; margin-top:4px; opacity:0.75; }
+  #app-root .stamp-grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(46px,1fr)); gap:6px; margin-top:6px;}
+  #app-root .stamp {
+    aspect-ratio:1; border-radius:50%; border:2px dashed var(--line);
+    display:flex; align-items:center; justify-content:center; font-size:16px; color:var(--line);
+  }
+  #app-root .stamp.got { border:2px solid var(--coral); color:var(--coral); transform: rotate(-6deg); font-weight:700;}
+
+  /* world trip */
+  #app-root .trip-track { position:relative; padding: 30px 6px 10px; }
+  #app-root .trip-line { position:relative; height:4px; background: var(--sand-2); border-radius:2px; }
+  #app-root .trip-fill { position:absolute; top:0; left:0; height:4px; background: var(--coral); border-radius:2px; transition: width .5s; }
+  #app-root .trip-stops { display:flex; justify-content:space-between; margin-top:8px; }
+  #app-root .trip-stop { font-size:10.5px; text-align:center; width:16%; opacity:0.55; }
+  #app-root .trip-stop.reached { opacity:1; font-weight:700; color: var(--coral-2); }
+  #app-root .trip-plane { position:absolute; top:-16px; font-size:20px; transform: translateX(-50%); transition: left .5s; }
+  #app-root .trip-pct { font-family:'Noto Serif KR',serif; font-size:34px; font-weight:700; text-align:center; margin:6px 0 0; color:var(--navy); }
+  #app-root .trip-caption { text-align:center; font-size:12px; opacity:0.65; }
+
+  /* cheer */
+  #app-root .cheer-item {
+    background:#fff; border:1px solid var(--line); border-radius:8px; padding:10px 12px; margin-bottom:8px;
+    font-size:13px; white-space:pre-wrap; word-break:break-word;
+  }
+  #app-root .cheer-meta { font-size:10.5px; opacity:0.55; margin-top:3px; }
+  #app-root .cheer-send { display:flex; gap:8px; margin-top:10px; }
+
+  /* photo log */
+  #app-root .photo-item {
+    background:#fff; border:1px solid var(--line); border-radius:10px; padding:12px; margin-bottom:10px;
+  }
+  #app-root .photo-item img { width:100%; border-radius:7px; margin-bottom:8px; display:block; }
+  #app-root .photo-meta { display:flex; justify-content:space-between; font-size:11px; opacity:0.6; margin-bottom:4px; }
+  #app-root .vis-badge {
+    font-size:10px; padding:2px 7px; border-radius:20px; background: var(--sand-2); color:var(--navy);
+  }
+
+  /* teacher */
+  #app-root table.roster { width:100%; border-collapse:collapse; font-size:12.5px; }
+  #app-root table.roster th, #app-root table.roster td {
+    text-align:left; padding:8px 6px; border-bottom:1px solid var(--line);
+  }
+  #app-root table.roster th { font-size:11px; opacity:0.6; font-weight:700; }
+
+  #app-root .empty { text-align:center; padding:30px 10px; opacity:0.5; font-size:13px; }
+  #app-root .toast {
+    position:absolute; bottom:16px; left:50%; transform:translateX(-50%);
+    background: var(--navy); color:var(--sand); padding:9px 18px; border-radius:20px;
+    font-size:12.5px; opacity:0; pointer-events:none; transition: opacity .25s, bottom .25s; z-index:50;
+  }
+  #app-root .toast.show { opacity:1; bottom:24px; }
+
+  #app-root .modal-overlay {
+    position:absolute; inset:0; background:rgba(15,36,56,0.55);
+    display:flex; align-items:center; justify-content:center; z-index:100; padding:20px;
+  }
+  #app-root .modal-box {
+    background:#fff; border-radius:12px; padding:20px; width:100%; max-width:300px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+  }
+  #app-root .modal-text { font-size:14px; font-weight:700; margin-bottom:12px; line-height:1.4; }
+  #app-root .modal-input {
+    width:100%; border:1px solid var(--line); border-radius:7px; padding:9px 10px;
+    font-size:14px; font-family:inherit; margin-bottom:12px;
+  }
+  #app-root .modal-actions { display:flex; justify-content:flex-end; gap:8px; }
+
+  @media print {
+    #app-root .topbar, #app-root .tabs, #app-root .no-print { display:none !important; }
+  }
+</style>
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+
+<div id="app-root"></div>
+
+<script>
+(function(){
+  const SCHOOL = "인수중학교";
+  const CLASS_NAME = "3학년 3반";
+  const TEACHER_PIN = "3303";
+  const STOPS = ["서울","도쿄","방콕","카이로","파리","뉴욕"];
+  const BADGE_DEFS = [
+    {id:'b5', need:5, icon:'🌱', label:'새싹'},
+    {id:'b10', need:10, icon:'🔥', label:'열정'},
+    {id:'b25', need:25, icon:'⭐', label:'꾸준함'},
+    {id:'b50', need:50, icon:'🏆', label:'마스터'},
+    {id:'b100', need:100, icon:'👑', label:'레전드'},
+  ];
+
+  let state = {
+    me: null,        // 현재 로그인한 학생 이름 (또는 null)
+    isTeacher: false,
+    roster: [],
+    students: {},     // name -> record
+    trip: {progress:0},
+    tab: 'today',
+    timer: {running:false, durationMin:60, seconds:60*60, subject:'', intervalId:null},
+  };
+
+  const root = document.getElementById('app-root');
+
+  function todayStr(){
+    const d = new Date();
+    return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  }
+
+  function emptyStudent(name){
+    return { name, pin:null, plans: [], stamps: {}, cheersReceived: [], photos: [], totalMinutes: 0, studySessions: [] };
+  }
+
+
+  function totalDone(rec){
+    return rec.plans.filter(p=>p.done).length;
+  }
+
+  async function load(){
+    try {
+      const r = await window.storage.get('roster', true);
+      state.roster = r ? JSON.parse(r.value) : [];
+    } catch(e){ state.roster = []; }
+    for (const name of state.roster){
+      try {
+        const s = await window.storage.get('student:'+name, true);
+        state.students[name] = s ? JSON.parse(s.value) : emptyStudent(name);
+      } catch(e){ state.students[name] = emptyStudent(name); }
+    }
+  }
+
+  // 다른 사람(선생님/다른 학생)이 만든 변경사항을 반영하기 위해
+  // 반 전체 공유 데이터(명단, 학생별 기록)를 다시 불러온다.
+  async function refreshShared(){
+    try {
+      const r = await window.storage.get('roster', true);
+      state.roster = r ? JSON.parse(r.value) : state.roster;
+    } catch(e){}
+    for (const name of state.roster){
+      try {
+        const s = await window.storage.get('student:'+name, true);
+        state.students[name] = s ? JSON.parse(s.value) : (state.students[name] || emptyStudent(name));
+      } catch(e){}
+    }
+    // 로그인 중인 학생이 교사에 의해 삭제된 경우 로그아웃 처리
+    if (state.me && !state.roster.includes(state.me)){
+      state.me = null;
+      if (state.timer.intervalId) clearInterval(state.timer.intervalId);
+    }
+  }
+
+  async function checkUnreadCheer(){
+    if (!state.me || state.isTeacher) return;
+    const rec = state.students[state.me];
+    if (!rec) return;
+    const unread = (rec.cheersReceived||[]).filter(c=>!c.read);
+    if (unread.length===0) return;
+    if (state.tab==='cheer'){
+      // 이미 격려 탭을 보고 있다면 조용히 읽음 처리만 한다.
+      unread.forEach(c=> c.read = true);
+      await saveStudent(state.me);
+      return;
+    }
+    await modalAlert('선생님께 메시지가 도착했어요💌', '확인하기');
+    unread.forEach(c=> c.read = true);
+    await saveStudent(state.me);
+    state.tab = 'cheer';
+    render();
+  }
+
+  async function saveRoster(){
+    await window.storage.set('roster', JSON.stringify(state.roster), true);
+  }
+  async function saveStudent(name){
+    await window.storage.set('student:'+name, JSON.stringify(state.students[name]), true);
+  }
+
+  // 세계여행 진행률은 별도로 저장해두지 않고, 현재 명단의 실제 완료 개수로
+  // 매번 다시 계산한다 (학생 삭제/추가 시에도 항상 정확한 값을 보장하기 위함).
+  function tripProgress(){
+    const total = state.roster.reduce((sum, n)=> sum + totalDone(state.students[n] || emptyStudent(n)), 0);
+    return Math.min(100, total * 2);
+  }
+
+  function toast(msg){
+    const t = document.createElement('div');
+    t.className = 'toast';
+    t.textContent = msg;
+    root.appendChild(t);
+    requestAnimationFrame(()=> t.classList.add('show'));
+    setTimeout(()=>{ t.classList.remove('show'); setTimeout(()=>t.remove(), 300); }, 1800);
+  }
+
+  function modalInput(promptText, opts={}){
+    return new Promise((resolve)=>{
+      const overlay = document.createElement('div');
+      overlay.className = 'modal-overlay';
+      const field = opts.multiline
+        ? `<textarea class="modal-input" rows="4" placeholder="${escapeHtml(opts.placeholder||'')}">${escapeHtml(opts.defaultValue||'')}</textarea>`
+        : `<input class="modal-input" type="${opts.password?'password':'text'}" placeholder="${escapeHtml(opts.placeholder||'')}" value="${escapeHtml(opts.defaultValue||'')}" />`;
+      overlay.innerHTML = `
+        <div class="modal-box">
+          <div class="modal-text">${escapeHtml(promptText)}</div>
+          ${field}
+          <div class="modal-actions">
+            <button class="btn ghost small modal-cancel">취소</button>
+            <button class="btn small modal-ok">확인</button>
+          </div>
+        </div>
+      `;
+      root.appendChild(overlay);
+      const input = overlay.querySelector('.modal-input');
+      setTimeout(()=> input.focus(), 0);
+      const close = (val)=>{ overlay.remove(); resolve(val); };
+      overlay.querySelector('.modal-cancel').addEventListener('click', ()=> close(null));
+      overlay.querySelector('.modal-ok').addEventListener('click', ()=> close(input.value));
+      input.addEventListener('keydown', (e)=>{
+        if (e.key==='Enter' && !opts.multiline) close(input.value);
+        if (e.key==='Escape') close(null);
+      });
+      overlay.addEventListener('click', (e)=>{ if (e.target===overlay) close(null); });
+    });
+  }
+
+  function modalAlert(msg, okLabel){
+    return new Promise((resolve)=>{
+      const overlay = document.createElement('div');
+      overlay.className = 'modal-overlay';
+      overlay.innerHTML = `
+        <div class="modal-box">
+          <div class="modal-text">${escapeHtml(msg)}</div>
+          <div class="modal-actions">
+            <button class="btn small modal-ok">${escapeHtml(okLabel||'확인')}</button>
+          </div>
+        </div>
+      `;
+      root.appendChild(overlay);
+      const close = ()=>{ overlay.remove(); resolve(); };
+      overlay.querySelector('.modal-ok').addEventListener('click', close);
+      overlay.addEventListener('click', (e)=>{ if (e.target===overlay) close(); });
+    });
+  }
+
+  function modalConfirm(msg, okLabel){
+    return new Promise((resolve)=>{
+      const overlay = document.createElement('div');
+      overlay.className = 'modal-overlay';
+      overlay.innerHTML = `
+        <div class="modal-box">
+          <div class="modal-text">${escapeHtml(msg)}</div>
+          <div class="modal-actions">
+            <button class="btn ghost small modal-cancel">취소</button>
+            <button class="btn small modal-ok">${escapeHtml(okLabel||'확인')}</button>
+          </div>
+        </div>
+      `;
+      root.appendChild(overlay);
+      const close = (val)=>{ overlay.remove(); resolve(val); };
+      overlay.querySelector('.modal-cancel').addEventListener('click', ()=> close(false));
+      overlay.querySelector('.modal-ok').addEventListener('click', ()=> close(true));
+      overlay.addEventListener('click', (e)=>{ if (e.target===overlay) close(false); });
+    });
+  }
+
+  async function checkBadgesAndStamp(name){
+    const rec = state.students[name];
+    const done = totalDone(rec);
+    for (const b of BADGE_DEFS){
+      if (done >= b.need && !rec[b.id+'_awarded']) {
+        rec[b.id+'_awarded'] = true;
+        toast('🎉 "'+b.label+'" 뱃지 획득!');
+      }
+    }
+    const today = todayStr();
+    const todays = rec.plans.filter(p=>p.date===today);
+    if (todays.length>0 && todays.every(p=>p.done) && !rec.stamps[today]) {
+      rec.stamps[today] = true;
+      toast('📮 오늘의 도장을 받았어요!');
+    }
+    await saveStudent(name);
+  }
+
+  // ---------- render ----------
+  function render(){
+    if (!state.me && !state.isTeacher) { renderLogin(); return; }
+    renderApp();
+  }
+
+  function renderLogin(){
+    root.innerHTML = `
+      <div class="login-wrap">
+        <div class="login-stamp serif">✈️</div>
+        <div class="login-title serif">지구 한 바퀴</div>
+        <div class="login-sub">${SCHOOL} ${CLASS_NAME} · 학급 스터디플랜</div>
+        <div class="login-list" id="loginList"></div>
+        <div class="login-new">
+          <input id="newNameInput" type="text" placeholder="이름을 입력하고 참여하기" />
+          <button class="btn" id="joinBtn">참여</button>
+        </div>
+        <div style="font-size:10.5px; opacity:.5; max-width:320px; margin-top:6px;">처음 참여할 땐 나만의 비밀번호(4자리)를 설정해요. 다음부터 접속할 때 이 비밀번호가 필요해요.</div>
+        <div class="login-teacher" id="teacherLoginLink">선생님으로 입장</div>
+      </div>
+    `;
+    const list = root.querySelector('#loginList');
+    if (state.roster.length===0){
+      list.innerHTML = `<div style="opacity:.5;font-size:12px;">아직 등록된 학생이 없어요. 이름을 입력해 첫 참여자가 되어보세요!</div>`;
+    } else {
+      list.innerHTML = state.roster.map(n=>{
+        return `<div class="login-item" data-name="${n}"><span>${n}</span><span style="opacity:.5">🔒 입장</span></div>`;
+      }).join('');
+      list.querySelectorAll('.login-item').forEach(el=>{
+        el.addEventListener('click', ()=> attemptLogin(el.dataset.name));
+      });
+    }
+    root.querySelector('#joinBtn').addEventListener('click', joinNew);
+    root.querySelector('#newNameInput').addEventListener('keydown', (e)=>{ if(e.key==='Enter') joinNew(); });
+    root.querySelector('#teacherLoginLink').addEventListener('click', async ()=>{
+      const pin = await modalInput('선생님 PIN을 입력하세요', {password:true, placeholder:'PIN'});
+      if (pin === null) return;
+      if (pin.trim() === TEACHER_PIN){ state.isTeacher = true; state.tab='teacher'; render(); }
+      else await modalAlert('PIN이 올바르지 않아요.');
+    });
+  }
+
+  async function attemptLogin(name){
+    let rec = state.students[name];
+    if (!rec){ rec = emptyStudent(name); state.students[name] = rec; }
+    if (!rec.pin){
+      const pin = await modalInput(name+'님, 계정을 보호하기 위한 비밀번호(4자리)를 새로 설정해주세요', {password:true, placeholder:'비밀번호 4자리'});
+      if (!pin) return;
+      rec.pin = pin.trim();
+      await saveStudent(name);
+      state.me = name; state.tab='today'; render();
+      await checkUnreadCheer();
+      return;
+    }
+    const input = await modalInput(name+'님의 비밀번호를 입력하세요', {password:true, placeholder:'비밀번호'});
+    if (input === null) return;
+    if (input.trim() === rec.pin){
+      state.me = name; state.tab='today'; render();
+      await checkUnreadCheer();
+    } else {
+      await modalAlert('비밀번호가 올바르지 않아요.');
+    }
+  }
+
+  async function joinNew(){
+    const input = root.querySelector('#newNameInput');
+    const name = (input.value||'').trim();
+    if (!name) return;
+    if (state.roster.includes(name)){
+      await attemptLogin(name);
+      return;
+    }
+    const pin = await modalInput(name+'님, 사용할 비밀번호(4자리)를 정해주세요. 다음에 접속할 때 필요해요.', {password:true, placeholder:'비밀번호 4자리'});
+    if (!pin){ toast('비밀번호를 설정해야 참여할 수 있어요'); return; }
+    state.roster.push(name);
+    state.students[name] = emptyStudent(name);
+    state.students[name].pin = pin.trim();
+    await saveRoster();
+    await saveStudent(name);
+    state.me = name;
+    state.tab = 'today';
+    render();
+  }
+
+  function tabDef(){
+    if (state.isTeacher) return [['teacher','선생님 화면']];
+    return [
+      ['today','오늘의 플랜'],
+      ['achieve','나의 성취'],
+      ['trip','세계여행'],
+      ['cheer','격려'],
+      ['photo','사진로그'],
+      ['report','정산'],
+    ];
+  }
+
+  function renderApp(){
+    const tabs = tabDef();
+    root.innerHTML = `
+      <div class="topbar">
+        <div class="brand-row">
+          <div>
+            <div class="brand-eyebrow">${SCHOOL} · ${CLASS_NAME}</div>
+            <div class="brand-title serif">지구 한 바퀴 ✈️</div>
+            <div class="brand-sub">따로, 또 같이 · 오늘도 한 걸음</div>
+          </div>
+          <div class="who" id="whoBox">${state.isTeacher? '도지희 선생님' : '<b>'+state.me+'</b> 님'}<br><span style="font-size:10.5px;opacity:.7;text-decoration:underline;cursor:pointer;">로그아웃</span></div>
+        </div>
+      </div>
+      <div class="tabs">
+        ${tabs.map(([id,label])=>`<div class="tab ${state.tab===id?'active':''}" data-tab="${id}">${label}</div>`).join('')}
+      </div>
+      <div class="body" id="bodyBox"></div>
+    `;
+    root.querySelector('#whoBox').addEventListener('click', ()=>{
+      state.me=null; state.isTeacher=false; state.tab='today';
+      if (state.timer.intervalId) clearInterval(state.timer.intervalId);
+      render();
+    });
+    root.querySelectorAll('.tab').forEach(el=>{
+      el.addEventListener('click', async ()=>{
+        state.tab = el.dataset.tab;
+        await refreshShared();
+        render();
+        await checkUnreadCheer();
+      });
+    });
+    const body = root.querySelector('#bodyBox');
+    if (state.isTeacher) renderTeacher(body);
+    else if (state.tab==='today') renderToday(body);
+    else if (state.tab==='achieve') renderAchieve(body);
+    else if (state.tab==='trip') renderTrip(body);
+    else if (state.tab==='cheer') renderCheer(body);
+    else if (state.tab==='photo') renderPhoto(body);
+    else if (state.tab==='report') renderReport(body);
+  }
+
+  // ---- 오늘의 플랜 ----
+  function renderToday(body){
+    const rec = state.students[state.me];
+    const today = todayStr();
+    const todays = rec.plans.filter(p=>p.date===today);
+    body.innerHTML = `
+      <div class="card">
+        <div class="card-title"><span class="num serif">01</span> 오늘의 학습 타이머</div>
+        <div style="display:flex; gap:8px; margin-bottom:10px;">
+          <select id="timerDuration" ${state.timer.running?'disabled':''} style="max-width:140px;">
+            ${[30,45,60,90,120,150,180].map(m=>`<option value="${m}" ${state.timer.durationMin===m?'selected':''}>${m>=60? Math.floor(m/60)+'시간'+(m%60? ' '+(m%60)+'분':'') : m+'분'}</option>`).join('')}
+          </select>
+          <input id="timerSubject" type="text" placeholder="무슨 공부를 하나요? (예: 수학 문제집)" value="${escapeHtml(state.timer.subject)}" ${state.timer.running?'disabled':''} />
+        </div>
+        <div class="timer-box">
+          <div>
+            <div class="timer-num" id="timerNum">${fmtTime(state.timer.seconds)}</div>
+            <div class="timer-label">오늘 누적 ${rec.totalMinutes}분</div>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button class="btn small" id="timerToggle">${state.timer.running? '일시정지':'시작'}</button>
+            <button class="btn ghost small" id="timerReset">초기화</button>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="num serif">02</span> 오늘의 스터디플랜</div>
+        <div id="planList">
+          ${todays.length===0 ? '<div class="empty">아직 오늘의 계획이 없어요. 아래에서 추가해보세요.</div>' :
+            todays.map(p=>`
+              <div class="plan-row">
+                <div class="check ${p.done?'done':''}" data-id="${p.id}">${p.done?'✓':''}</div>
+                <div class="plan-text ${p.done?'done':''}">${escapeHtml(p.title)}</div>
+                <div class="plan-del" data-del="${p.id}">삭제</div>
+              </div>
+            `).join('')
+          }
+        </div>
+        <div class="add-row">
+          <input id="planInput" type="text" placeholder="예: 수학 익힘책 3쪽 풀기" />
+          <button class="btn" id="planAdd">추가</button>
+        </div>
+      </div>
+    `;
+    body.querySelectorAll('.check').forEach(el=>{
+      el.addEventListener('click', async ()=>{
+        const id = el.dataset.id;
+        const p = rec.plans.find(x=>x.id===id);
+        const wasDone = p.done;
+        p.done = !p.done;
+        await saveStudent(state.me);
+        await checkBadgesAndStamp(state.me);
+        renderToday(body);
+      });
+    });
+    body.querySelectorAll('[data-del]').forEach(el=>{
+      el.addEventListener('click', async ()=>{
+        rec.plans = rec.plans.filter(x=>x.id!==el.dataset.del);
+        await saveStudent(state.me);
+        renderToday(body);
+      });
+    });
+    body.querySelector('#planAdd').addEventListener('click', async ()=>{
+      const input = body.querySelector('#planInput');
+      const title = (input.value||'').trim();
+      if (!title) return;
+      rec.plans.push({id: 'p'+Date.now(), title, date: today, done:false});
+      await saveStudent(state.me);
+      renderToday(body);
+    });
+    body.querySelector('#planInput').addEventListener('keydown', (e)=>{
+      if (e.key==='Enter') body.querySelector('#planAdd').click();
+    });
+
+    const timerNum = body.querySelector('#timerNum');
+    body.querySelector('#timerDuration').addEventListener('change', (e)=>{
+      const m = parseInt(e.target.value, 10);
+      state.timer.durationMin = m;
+      if (!state.timer.running) state.timer.seconds = m*60;
+      renderToday(body);
+    });
+    body.querySelector('#timerSubject').addEventListener('input', (e)=>{
+      state.timer.subject = e.target.value;
+    });
+    body.querySelector('#timerToggle').addEventListener('click', async ()=>{
+      if (!state.timer.running && !state.timer.subject.trim()){
+        toast('무슨 공부를 하는지 먼저 적어주세요');
+        return;
+      }
+      state.timer.running = !state.timer.running;
+      if (state.timer.running){
+        state.timer.intervalId = setInterval(async ()=>{
+          state.timer.seconds--;
+          if (timerNum) timerNum.textContent = fmtTime(state.timer.seconds);
+          if (state.timer.seconds<=0){
+            clearInterval(state.timer.intervalId);
+            state.timer.running=false;
+            rec.totalMinutes += state.timer.durationMin;
+            rec.studySessions = rec.studySessions || [];
+            rec.studySessions.push({id:'s'+Date.now(), date: today, subject: state.timer.subject.trim(), minutes: state.timer.durationMin});
+            await saveStudent(state.me);
+            await checkBadgesAndStamp(state.me);
+            toast('⏰ '+state.timer.durationMin+'분 집중 완료! 수고했어요');
+            state.timer.subject = '';
+            state.timer.seconds = state.timer.durationMin*60;
+            renderToday(body);
+          }
+        },1000);
+      } else {
+        clearInterval(state.timer.intervalId);
+      }
+      renderToday(body);
+    });
+    body.querySelector('#timerReset').addEventListener('click', ()=>{
+      clearInterval(state.timer.intervalId);
+      state.timer.running=false;
+      state.timer.seconds=state.timer.durationMin*60;
+      renderToday(body);
+    });
+  }
+
+  function fmtTime(s){
+    const h = Math.floor(s/3600);
+    const m = Math.floor((s%3600)/60), sec = s%60;
+    if (h>0) return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(sec).padStart(2,'0');
+    return String(m).padStart(2,'0')+':'+String(sec).padStart(2,'0');
+  }
+
+  // ---- 나의 성취 ----
+  function renderAchieve(body){
+    const rec = state.students[state.me];
+    const done = totalDone(rec);
+    const dates = Object.keys(rec.stamps).sort().reverse();
+    body.innerHTML = `
+      <div class="card">
+        <div class="card-title"><span class="num serif">01</span> 뱃지 컬렉션 · 총 완료 ${done}개</div>
+        <div class="grid-badges">
+          ${BADGE_DEFS.map(b=>{
+            const got = done>=b.need;
+            return `<div>
+              <div class="badge ${got?'got':''}">${got? b.icon : '🔒'}</div>
+              <div class="badge-label">${b.label}<br>(${b.need})</div>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="num serif">02</span> 도장 컬렉션 (${dates.length}일 완주)</div>
+        ${dates.length===0 ? '<div class="empty">하루 계획을 모두 완료하면 도장을 받아요.</div>' :
+          `<div class="stamp-grid">${dates.map(d=>`<div class="stamp got" title="${d}">✓</div>`).join('')}</div>`
+        }
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="num serif">03</span> 나의 학습 기록 (일별)</div>
+        ${renderStudyJournal(rec)}
+      </div>
+    `;
+  }
+
+  function renderStudyJournal(rec){
+    const sessions = (rec.studySessions||[]).slice().sort((a,b)=> b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
+    if (sessions.length===0) return '<div class="empty">타이머로 학습을 완료하면 여기에 하루 단위로 기록돼요.</div>';
+    const byDate = {};
+    sessions.forEach(s=>{ (byDate[s.date] = byDate[s.date] || []).push(s); });
+    const dateList = Object.keys(byDate).sort().reverse();
+    return dateList.map(d=>{
+      const items = byDate[d];
+      const total = items.reduce((a,s)=>a+s.minutes,0);
+      return `
+        <div style="margin-bottom:12px;">
+          <div style="font-size:12.5px; font-weight:700; display:flex; justify-content:space-between;">
+            <span>${d}</span><span style="color:var(--coral-2);">총 ${total}분 달성</span>
+          </div>
+          ${items.map(s=>`<div style="font-size:13px; padding:3px 0 3px 4px;">▸ ${escapeHtml(s.subject||'학습')} <span style="opacity:.55;">· ${s.minutes}분</span></div>`).join('')}
+        </div>
+      `;
+    }).join('');
+  }
+
+  // ---- 세계여행 ----
+  function renderTrip(body){
+    const pct = Math.round(tripProgress());
+    body.innerHTML = `
+      <div class="card">
+        <div class="card-title"><span class="num serif">01</span> 우리 반의 세계여행</div>
+        <div class="trip-pct serif">${pct}%</div>
+        <div class="trip-caption">반 친구들이 계획을 완료할 때마다 비행기가 앞으로 나아가요</div>
+        <div class="trip-track">
+          <div class="trip-plane" style="left:${pct}%;">✈️</div>
+          <div class="trip-line"><div class="trip-fill" style="width:${pct}%;"></div></div>
+          <div class="trip-stops">
+            ${STOPS.map((s,i)=>{
+              const mark = (i/(STOPS.length-1))*100;
+              return `<div class="trip-stop ${pct>=mark?'reached':''}">${s}</div>`;
+            }).join('')}
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="num serif">02</span> 반 전체 현황</div>
+        <div style="font-size:12.5px; opacity:.7;">참여 학생 ${state.roster.length}명 · 전체 누적 완료 ${state.roster.reduce((a,n)=>a+totalDone(state.students[n]),0)}개</div>
+      </div>
+    `;
+  }
+
+  // ---- 격려 (선생님만 보낼 수 있음) ----
+  function renderCheer(body){
+    const rec = state.students[state.me];
+    const list = (rec.cheersReceived||[]).slice().reverse();
+    body.innerHTML = `
+      <div class="card">
+        <div class="card-title"><span class="num serif">01</span> 선생님께 받은 격려 (${list.length})</div>
+        ${list.length===0 ? '<div class="empty">아직 받은 격려가 없어요.</div>' :
+          list.map(c=>`<div class="cheer-item">${escapeHtml(c.msg)}<div class="cheer-meta">from. ${escapeHtml(c.from)} · ${c.date}</div></div>`).join('')
+        }
+      </div>
+    `;
+  }
+
+  // ---- 사진로그 ----
+  function renderPhoto(body){
+    const rec = state.students[state.me];
+    const feed = [];
+    for (const name of state.roster){
+      const s = state.students[name];
+      for (const p of (s.photos||[])){
+        if (p.visibility==='public' || name===state.me) feed.push({...p, owner:name});
+      }
+    }
+    feed.sort((a,b)=> b.date.localeCompare(a.date));
+    body.innerHTML = `
+      <div class="card">
+        <div class="card-title"><span class="num serif">01</span> 오늘의 기록 남기기</div>
+        <textarea id="photoCaption" placeholder="오늘 있었던 일, 고민, 자랑거리를 적어보세요"></textarea>
+        <div style="margin:8px 0;">
+          <input type="file" id="photoFile" accept="image/*" />
+        </div>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <select id="photoVis" style="max-width:160px;">
+            <option value="public">전체 공개</option>
+            <option value="teacher">선생님께만</option>
+            <option value="private">나만 보기</option>
+          </select>
+          <button class="btn" id="photoPost">기록하기</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="num serif">02</span> 우리 반 기록장</div>
+        <div id="feedBox">
+          ${feed.length===0 ? '<div class="empty">아직 기록이 없어요.</div>' :
+            feed.map(p=>`
+              <div class="photo-item">
+                ${p.img? `<img src="${p.img}" />` : ''}
+                <div class="photo-meta"><span>${escapeHtml(p.owner)}</span><span class="vis-badge">${visLabel(p.visibility)}</span></div>
+                <div style="font-size:13px;">${escapeHtml(p.caption||'')}</div>
+                <div class="photo-meta" style="margin-top:4px;"><span>${p.date}</span><span></span></div>
+              </div>
+            `).join('')
+          }
+        </div>
+      </div>
+    `;
+    body.querySelector('#photoPost').addEventListener('click', async ()=>{
+      const caption = body.querySelector('#photoCaption').value.trim();
+      const vis = body.querySelector('#photoVis').value;
+      const fileInput = body.querySelector('#photoFile');
+      const file = fileInput.files && fileInput.files[0];
+      if (!caption && !file){ toast('내용을 입력하거나 사진을 선택해주세요'); return; }
+      const post = async (imgData) => {
+        rec.photos = rec.photos || [];
+        rec.photos.push({id:'ph'+Date.now(), caption, visibility: vis, date: todayStr(), img: imgData||null});
+        await saveStudent(state.me);
+        renderPhoto(body);
+        toast('📸 기록이 저장됐어요');
+      };
+      if (file){
+        if (file.size > 3.5*1024*1024){ toast('이미지 용량이 너무 커요 (3.5MB 이하)'); return; }
+        const reader = new FileReader();
+        reader.onload = ()=> post(reader.result);
+        reader.readAsDataURL(file);
+      } else {
+        post(null);
+      }
+    });
+  }
+  function visLabel(v){
+    return v==='public' ? '전체공개' : v==='teacher' ? '선생님만' : '나만보기';
+  }
+
+  // ---- 정산 (불렛저널 형식) ----
+  function renderReport(body){
+    const rec = state.students[state.me];
+    body.innerHTML = `
+      <div class="card no-print">
+        <div class="card-title"><span class="num serif">01</span> 기간 선택</div>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <input type="date" id="fromDate" />
+          <span>~</span>
+          <input type="date" id="toDate" />
+          <button class="btn small" id="genReport">정산하기</button>
+          <button class="btn ghost small" id="printBtn">출력</button>
+        </div>
+      </div>
+      <div class="card" id="reportBox"></div>
+    `;
+    const today = todayStr();
+    const from = new Date(); from.setDate(from.getDate()-6);
+    body.querySelector('#fromDate').value = from.toISOString().slice(0,10);
+    body.querySelector('#toDate').value = today;
+
+    function gen(){
+      const f = body.querySelector('#fromDate').value;
+      const t = body.querySelector('#toDate').value;
+      const items = rec.plans.filter(p=> p.date>=f && p.date<=t).sort((a,b)=>a.date.localeCompare(b.date));
+      const byDate = {};
+      items.forEach(p=>{ (byDate[p.date]=byDate[p.date]||[]).push(p); });
+      const doneCount = items.filter(p=>p.done).length;
+      const box = body.querySelector('#reportBox');
+      box.innerHTML = `
+        <div class="card-title serif" style="font-size:16px;">${state.me}의 성취 노트 <span style="font-size:12px;opacity:.6;font-family:inherit;">(${f} ~ ${t})</span></div>
+        <div style="font-size:12.5px; opacity:.7; margin-bottom:10px;">총 ${items.length}개 중 ${doneCount}개 완료 · 달성률 ${items.length? Math.round(doneCount/items.length*100):0}%</div>
+        ${Object.keys(byDate).length===0 ? '<div class="empty">해당 기간의 기록이 없어요.</div>' :
+          Object.keys(byDate).sort().map(d=>`
+            <div style="margin-bottom:10px;">
+              <div style="font-size:12.5px; font-weight:700; margin-bottom:4px;">${d}</div>
+              ${byDate[d].map(p=>`<div style="font-size:13px; padding:3px 0;">${p.done?'✔':'▢'} ${escapeHtml(p.title)}</div>`).join('')}
+            </div>
+          `).join('')
+        }
+      `;
+    }
+    body.querySelector('#genReport').addEventListener('click', gen);
+    body.querySelector('#printBtn').addEventListener('click', ()=> window.print());
+    gen();
+  }
+
+  // ---- 선생님 화면 ----
+  function renderTeacher(body){
+    const rows = state.roster.map(n=>{
+      const s = state.students[n];
+      const done = totalDone(s);
+      const today = todayStr();
+      const todays = s.plans.filter(p=>p.date===today);
+      const todayStatus = todays.length===0 ? '계획 없음' : (todays.every(p=>p.done) ? '오늘 완료' : `${todays.filter(p=>p.done).length}/${todays.length}`);
+      return {n, done, todayStatus, stamps: Object.keys(s.stamps||{}).length};
+    });
+    const allPhotos = [];
+    for (const n of state.roster){
+      for (const p of (state.students[n].photos||[])) allPhotos.push({...p, owner:n});
+    }
+    allPhotos.sort((a,b)=>b.date.localeCompare(a.date));
+
+    body.innerHTML = `
+      <div class="card">
+        <div class="card-title"><span class="num serif">01</span> 우리 반 현황 한눈에 보기</div>
+        <table class="roster">
+          <thead><tr><th>이름</th><th>오늘</th><th>누적 완료</th><th>도장</th><th></th><th></th></tr></thead>
+          <tbody>
+            ${rows.map(r=>`
+              <tr>
+                <td>${escapeHtml(r.n)}</td>
+                <td>${r.todayStatus}</td>
+                <td>${r.done}개</td>
+                <td>${r.stamps}</td>
+                <td><button class="btn small ghost" data-cheer="${r.n}">격려보내기</button></td>
+                <td><button class="btn small ghost" data-del-student="${r.n}" style="color:var(--coral-2); border-color:var(--coral);">삭제</button></td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="num serif">02</span> 세계여행 진행률: ${Math.round(tripProgress())}%</div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="num serif">03</span> 학생 기록장 (전체 열람)</div>
+        ${allPhotos.length===0 ? '<div class="empty">아직 기록이 없어요.</div>' :
+          allPhotos.map(p=>`
+            <div class="photo-item">
+              ${p.img? `<img src="${p.img}" />` : ''}
+              <div class="photo-meta"><span>${escapeHtml(p.owner)}</span><span class="vis-badge">${visLabel(p.visibility)}</span></div>
+              <div style="font-size:13px;">${escapeHtml(p.caption||'')}</div>
+              <div class="photo-meta" style="margin-top:4px;"><span>${p.date}</span></div>
+            </div>
+          `).join('')
+        }
+      </div>
+    `;
+    body.querySelectorAll('[data-cheer]').forEach(btn=>{
+      btn.addEventListener('click', async ()=>{
+        const msg = await modalInput(btn.dataset.cheer+' 학생에게 보낼 격려 메시지를 입력하세요', {multiline:true, defaultValue:'오늘도 애썼어요! 선생님이 응원할게요 🌟'});
+        if (!msg) return;
+        const target = state.students[btn.dataset.cheer];
+        target.cheersReceived = target.cheersReceived||[];
+        target.cheersReceived.push({from:'선생님', msg, date: todayStr(), read:false});
+        await saveStudent(btn.dataset.cheer);
+        toast('선생님의 격려를 보냈어요');
+      });
+    });
+    body.querySelectorAll('[data-del-student]').forEach(btn=>{
+      btn.addEventListener('click', async ()=>{
+        const name = btn.dataset.delStudent;
+        const ok = await modalConfirm(name+' 학생을 정말 삭제할까요? 이 학생의 계획, 성취, 기록이 모두 사라지며 되돌릴 수 없어요.', '삭제');
+        if (!ok) return;
+        state.roster = state.roster.filter(n=>n!==name);
+        delete state.students[name];
+        await saveRoster();
+        try { await window.storage.delete('student:'+name, true); } catch(e){}
+        toast(name+' 학생을 삭제했어요');
+        renderTeacher(body);
+      });
+    });
+  }
+
+  function escapeHtml(s){
+    return String(s||'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+
+  // ---------- init ----------
+  root.innerHTML = '<div class="empty">불러오는 중...</div>';
+  load().then(render);
+})();
+</script>
